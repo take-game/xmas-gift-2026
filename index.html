@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>クリスマスプレゼント、どれにする?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d2219;
+    --bg-soft: #122d21;
+    --card: #15392a;
+    --card-border: #2a5a42;
+    --gold: #d8b45f;
+    --gold-soft: #9c8450;
+    --cream: #f3ead4;
+    --cream-dim: #c9bfa6;
+    --wine: #8f3b3b;
+    --snow: #eef6f0;
+    --radius: 18px;
+    --display: 'Cormorant Garamond', 'Noto Serif JP', serif;
+    --body: 'Noto Sans JP', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--cream);
+    color-scheme: dark;
+    font-family: var(--body);
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body{
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .snowfield{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .flake{
+    position: absolute;
+    top: -5%;
+    color: var(--snow);
+    opacity: .55;
+    user-select: none;
+    animation: fall linear infinite;
+  }
+  @keyframes fall{
+    from{ transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    to{ transform: translateY(110vh) translateX(var(--drift, 20px)) rotate(360deg); }
+  }
+
+  .intro{
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    background: radial-gradient(circle at 50% 42%, #1d4b35 0%, #0d2219 72%);
+    cursor: pointer;
+  }
+  .intro.opening{
+    animation: introFade .55s ease-in 1.75s forwards;
+    cursor: default;
+  }
+  .intro-icon{
+    font-size: 84px;
+    display: inline-block;
+    animation: introIdle 1.7s ease-in-out infinite;
+  }
+  .intro.opening .intro-icon{
+    animation:
+      introPop .5s cubic-bezier(.34,1.56,.64,1) both,
+      introShake .4s ease-in-out .55s 2 both,
+      introBurst .3s ease-in 1.4s forwards;
+  }
+  .intro-text{
+    font-family: var(--body);
+    font-size: 13px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .intro.opening .intro-text{
+    animation: introTextOut .25s ease forwards;
+  }
+  @keyframes introIdle{
+    0%, 100%{ transform: scale(1) rotate(0deg); }
+    50%{ transform: scale(1.08) rotate(-3deg); }
+  }
+  @keyframes introPop{
+    0%{ transform: scale(.8) rotate(-6deg); }
+    60%{ transform: scale(1.15) rotate(6deg); }
+    100%{ transform: scale(1) rotate(0deg); }
+  }
+  @keyframes introShake{
+    0%, 100%{ transform: rotate(0deg); }
+    25%{ transform: rotate(-8deg); }
+    75%{ transform: rotate(8deg); }
+  }
+  @keyframes introBurst{
+    to{ transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes introTextOut{
+    to{ opacity: 0; transform: translateY(-6px); }
+  }
+  @keyframes introFade{
+    to{ opacity: 0; pointer-events: none; visibility: hidden; }
+  }
+  .confetti-field{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti-piece{
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 8px;
+    height: 14px;
+    opacity: 0;
+    border-radius: 2px;
+    animation: confettiBurst 1.3s ease-out 1.35s forwards;
+  }
+  @keyframes confettiBurst{
+    0%{ transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 1; }
+    25%{ transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot)); opacity: 1; }
+    100%{ transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) + 170px)) scale(1) rotate(calc(var(--rot) * 2)); opacity: 0; }
+  }
+
+  main{
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px 140px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  header{
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .eyebrow{
+    font-family: var(--body);
+    font-size: 12px;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+  h1{
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(30px, 8vw, 42px);
+    line-height: 1.25;
+    margin: 0;
+    color: var(--cream);
+    text-wrap: balance;
+  }
+  h1 em{
+    font-style: normal;
+    color: var(--gold);
+  }
+  .sub{
+    font-size: 14px;
+    color: var(--cream-dim);
+    line-height: 1.7;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .card{
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color .2s ease, transform .15s ease, box-shadow .2s ease;
+    min-width: 0;
+  }
+  .card:hover{ transform: translateY(-2px); }
+  .card:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+  .card.selected{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold), 0 10px 30px -12px rgba(216,180,95,.45);
+  }
+  .card.selected .check{ opacity: 1; transform: scale(1); }
+
+  .card-top{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .icon{
+    font-size: 30px;
+    line-height: 1;
+  }
+  .check{
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(.6);
+    transition: all .18s ease;
+    flex-shrink: 0;
+  }
+
+  .card h2{
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--cream);
+    line-height: 1.3;
+  }
+  .card p{
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--cream-dim);
+  }
+  .sizenote{
+    font-size: 12.5px !important;
+    color: var(--gold) !important;
+    background: rgba(216,180,95,.12);
+    border: 1px dashed var(--gold-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .tag{
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--gold);
+    border: 1px solid var(--gold-soft);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-top: 2px;
+  }
+
+  .links{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .links a{
+    font-size: 12.5px;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold-soft);
+    width: fit-content;
+    padding-bottom: 1px;
+  }
+  .links a:active{ opacity: .7; }
+
+  footer.note{
+    text-align: center;
+    font-size: 12px;
+    color: var(--cream-dim);
+    opacity: .7;
+    line-height: 1.8;
+    padding: 0 8px;
+  }
+
+  .confirmbar{
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(13,34,25,0) 0%, rgba(13,34,25,.92) 28%, var(--bg) 70%);
+  }
+  .confirmbar-inner{
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .confirm-label{
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--cream-dim);
+  }
+  .confirm-label b{
+    display: block;
+    font-family: var(--display);
+    font-size: 17px;
+    color: var(--cream);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.cta{
+    font-family: var(--body);
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    border-radius: 999px;
+    padding: 14px 24px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .12s ease, opacity .2s ease;
+  }
+  button.cta:disabled{
+    opacity: .35;
+    cursor: not-allowed;
+  }
+  button.cta:not(:disabled):active{ transform: scale(.96); }
+
+  .overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(8,18,13,.72);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .overlay.open{ opacity: 1; pointer-events: auto; }
+
+  .sheet{
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-soft);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 30px 26px 26px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: translateY(16px) scale(.98);
+    transition: transform .2s ease;
+  }
+  .overlay.open .sheet{ transform: translateY(0) scale(1); }
+
+  .sheet .icon{ font-size: 42px; }
+  .sheet h3{
+    font-family: var(--display);
+    font-size: 24px;
+    margin: 0;
+    color: var(--cream);
+    line-height: 1.4;
+  }
+  .sheet h3 span{ color: var(--gold); }
+  .sheet p{
+    margin: 0;
+    font-size: 13px;
+    color: var(--cream-dim);
+    line-height: 1.7;
+  }
+
+  .sheet-actions{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  a.line-btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    background: #06C755;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    border-radius: 999px;
+    padding: 13px 20px;
+  }
+  a.line-btn:active{ opacity: .85; }
+  button.copy-btn{
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--cream-dim);
+    font-size: 13px;
+    border-radius: 999px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-family: var(--body);
+  }
+  button.copy-btn.copied{
+    color: var(--gold);
+    border-color: var(--gold-soft);
+  }
+  button.close-btn{
+    background: none;
+    border: none;
+    color: var(--cream-dim);
+    font-size: 12.5px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 2px;
+    font-family: var(--body);
+  }
+</style>
+</head>
+<body>
+
+<div class="snowfield" id="snowfield" aria-hidden="true"></div>
+
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="タップして開ける">
+  <div class="confetti-field" id="confettiField"></div>
+  <div class="intro-icon">🎁</div>
+  <div class="intro-text" id="introText">タップして開けてね</div>
+</div>
+
+<main>
+  <header>
+    <div class="eyebrow">Merry Christmas</div>
+    <h1>今年のプレゼントは、<br><em>選べるギフト!</em></h1>
+    <p class="sub">気になるものをタップして選んで、決まったら下のボタンから教えてください🎄</p>
+  </header>
+
+  <div class="grid" id="grid">
+
+    <div class="card" data-id="blanket" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">🧥</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">ルームウェア</span>
+      <h2>BAKUNE ルームウェア</h2>
+      <p>TENTIALのルームウェア。最高の寝心地との噂があるから、ぜひ着用してほしい!</p>
+      <p class="sizenote">💭 160cmだからたぶんLサイズかな?もしちがったら教えてね</p>
+      <div class="links">
+        <a href="https://www.amazon.co.jp/dp/B0FP562BBW" target="_blank" rel="noopener">🛒 商品ページを見る</a>
+      </div>
+    </div>
+
+    <div class="card" data-id="futon" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">🛏️</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">寝具</span>
+      <h2>TENTIAL BAKUNE 掛け布団</h2>
+      <p>疲れをほぐすコンディショニング掛け布団の冬用ウォームタイプ。一応ダブルにしておいた!</p>
+      <div class="links">
+        <a href="https://www.amazon.co.jp/dp/B0FP59G7FM" target="_blank" rel="noopener">🛒 商品ページを見る</a>
+      </div>
+    </div>
+
+    <div class="card" data-id="gym" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">🏋️</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">ジム通い</span>
+      <h2>おすすめジムセット</h2>
+      <p>ジムのトレーニングにおすすめなセット!もっと楽しくなると思うし、全部地味にお揃いです。</p>
+      <div class="links">
+        <a href="https://www.amazon.co.jp/dp/B0H4L2RCBB" target="_blank" rel="noopener">🛒 水筒を見る</a>
+        <a href="https://www.amazon.co.jp/dp/B086GGFNQ2" target="_blank" rel="noopener">🛒 クレアチンを見る</a>
+        <a href="https://www.amazon.co.jp/dp/B07QYRF17Z" target="_blank" rel="noopener">🛒 パワーグリップを見る</a>
+      </div>
+    </div>
+
+    <div class="card" data-id="reading" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">📚</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">おうち時間</span>
+      <h2>読書セット</h2>
+      <p>読書の趣味をもっと快適に。こんな切り口も良いのではという提案です。</p>
+      <div class="links">
+        <a href="https://www.amazon.co.jp/dp/B0DLT8BBDF" target="_blank" rel="noopener">🛒 ブックカバーを見る</a>
+        <a href="https://www.amazon.co.jp/dp/B0FLC98VQZ" target="_blank" rel="noopener">🛒 ブッククリップを見る</a>
+      </div>
+    </div>
+
+    <div class="card" data-id="sizzler" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">🥗</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">サラダバー</span>
+      <h2>シズラーでご飯</h2>
+      <p>熊本プロレスが“夢の場所”と言っていたサラダバーのあるお店。上質な食べ放題をしよう。</p>
+      <div class="links">
+        <a href="https://www.sizzler.jp/" target="_blank" rel="noopener">🍽️ お店を見る</a>
+      </div>
+    </div>
+
+    <div class="card" data-id="wolfgang" tabindex="0" role="button" aria-pressed="false">
+      <div class="card-top">
+        <div class="icon">🥩</div>
+        <div class="check">✓</div>
+      </div>
+      <span class="tag">成り上がり</span>
+      <h2>ウルフギャングでご飯</h2>
+      <p>Silverがラップスタを取る前提で予約したお店。成り上がりといえばな場所のイメージ。</p>
+      <div class="links">
+        <a href="https://wolfgangssteakhouse.jp/" target="_blank" rel="noopener">🍽️ お店を見る</a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="note">タップして選んでね。決定ボタンを押すとLINEで伝えられるよ。</footer>
+</main>
+
+<div class="confirmbar">
+  <div class="confirmbar-inner">
+    <div class="confirm-label">
+      選んだプレゼント
+      <b id="selectedLabel">まだ選んでいません</b>
+    </div>
+    <button class="cta" id="confirmBtn" disabled>これにする!</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="icon">🎁</div>
+    <h3><span id="sheetItem">これ</span>に決定!</h3>
+    <p>下のボタンから、選んだプレゼントを大樹に伝えてあげてね。</p>
+    <div class="sheet-actions">
+      <a class="line-btn" id="lineBtn" href="#" target="_blank" rel="noopener">LINEで伝える</a>
+      <button class="copy-btn" id="copyBtn">文章をコピーする</button>
+      <button class="close-btn" id="closeBtn">選び直す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // intro: tap the gift box to open
+  (function(){
+    var intro = document.getElementById('intro');
+    var field = document.getElementById('confettiField');
+    var colors = ['#d8b45f', '#f3ead4', '#8f3b3b', '#eef6f0'];
+    var opened = false;
+
+    function spawnConfetti(){
+      for (var i = 0; i < 26; i++){
+        var p = document.createElement('span');
+        p.className = 'confetti-piece';
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 90 + Math.random() * 150;
+        var tx = Math.cos(angle) * dist;
+        var ty = Math.sin(angle) * dist * 0.6 - 40;
+        p.style.setProperty('--tx', tx + 'px');
+        p.style.setProperty('--ty', ty + 'px');
+        p.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (1.35 + Math.random() * 0.12) + 's';
+        field.appendChild(p);
+      }
+    }
+
+    function openIntro(){
+      if (opened) return;
+      opened = true;
+      spawnConfetti();
+      intro.classList.add('opening');
+      setTimeout(function(){ intro.style.display = 'none'; }, 2400);
+    }
+
+    intro.addEventListener('click', openIntro);
+    intro.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        openIntro();
+      }
+    });
+  })();
+
+  // snow
+  (function(){
+    var field = document.getElementById('snowfield');
+    var chars = ['❄','❅','❆','•'];
+    var n = 26;
+    for (var i = 0; i < n; i++){
+      var f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = chars[Math.floor(Math.random()*chars.length)];
+      var left = Math.random()*100;
+      var size = 10 + Math.random()*16;
+      var dur = 9 + Math.random()*10;
+      var delay = Math.random()*-20;
+      var drift = (Math.random()*60 - 30) + 'px';
+      f.style.left = left + 'vw';
+      f.style.fontSize = size + 'px';
+      f.style.setProperty('--drift', drift);
+      f.style.animationDuration = dur + 's';
+      f.style.animationDelay = delay + 's';
+      field.appendChild(f);
+    }
+  })();
+
+  var items = {
+    blanket: { label: 'BAKUNEルームウェア', emoji: '🧥' },
+    futon: { label: 'TENTIAL BAKUNEの掛け布団', emoji: '🛏️' },
+    gym: { label: 'おすすめジムセット', emoji: '🏋️' },
+    reading: { label: '読書セット', emoji: '📚' },
+    sizzler: { label: 'シズラーでご飯', emoji: '🥗' },
+    wolfgang: { label: 'ウルフギャングでご飯', emoji: '🥩' }
+  };
+
+  var selected = null;
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var confirmBtn = document.getElementById('confirmBtn');
+  var selectedLabel = document.getElementById('selectedLabel');
+  var overlay = document.getElementById('overlay');
+  var sheetItem = document.getElementById('sheetItem');
+  var lineBtn = document.getElementById('lineBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var closeBtn = document.getElementById('closeBtn');
+
+  function selectCard(id){
+    selected = id;
+    cards.forEach(function(c){
+      var on = c.dataset.id === id;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    selectedLabel.textContent = items[id].emoji + ' ' + items[id].label;
+    confirmBtn.disabled = false;
+    try { localStorage.setItem('xmasGiftChoice', id); } catch(e) {}
+  }
+
+  cards.forEach(function(c){
+    c.addEventListener('click', function(e){
+      if (e.target.closest('a')) return;
+      selectCard(c.dataset.id);
+    });
+    c.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        selectCard(c.dataset.id);
+      }
+    });
+  });
+
+  try {
+    var saved = localStorage.getItem('xmasGiftChoice');
+    if (saved && items[saved]) selectCard(saved);
+  } catch(e) {}
+
+  function openSheet(){
+    var it = items[selected];
+    sheetItem.textContent = it.emoji + ' ' + it.label;
+    var msg = '🎄クリスマスプレゼントは「' + it.label + '」にする!';
+    lineBtn.href = 'https://line.me/R/msg/text/?' + encodeURIComponent(msg);
+    copyBtn.textContent = '文章をコピーする';
+    copyBtn.classList.remove('copied');
+    copyBtn.dataset.msg = msg;
+    overlay.classList.add('open');
+  }
+
+  confirmBtn.addEventListener('click', function(){
+    if (!selected) return;
+    openSheet();
+  });
+
+  closeBtn.addEventListener('click', function(){
+    overlay.classList.remove('open');
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var msg = copyBtn.dataset.msg || '';
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(msg).then(function(){
+        copyBtn.textContent = 'コピーしたよ✓';
+        copyBtn.classList.add('copied');
+      }).catch(function(){
+        copyBtn.textContent = 'コピーできなかった…';
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
